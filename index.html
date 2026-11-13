@@ -58,7 +58,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   const DIFF_SPEED = [0.92, 1.05, 1.2];
   const DIFF_WALL = [0.7, 1, 1.3];
   const DIFF_LIVES = [4, 3, 2];
-  const HINT_TEXT = '←→ 이동   스페이스 발사   P 정지   O 설정   F 전체화면';
+  const HINT_TEXT = '←→ 이동  Space 발사  Q 레이저  M 자석  P 정지  F 전체화면';
   const FONT_K = '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
   const F_OVER_T = 'bold 46px ' + FONT_K;
   const F_OVER_S = 'bold 56px ' + FONT_K;
@@ -153,6 +153,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   let offX = 0;
   let offY = 0;
   let landscape = true;
+  const pcMode = window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(any-pointer: coarse)').matches;
   let showButtons = false;
   let bgCanvas = null;
 
@@ -1312,7 +1313,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     readInsets();
     const aw = Math.max(1, vw - insL - insR);
     const ah = Math.max(1, vh - insT - insB);
-    landscape = aw >= ah;
+    landscape = aw >= ah && !pcMode;
     if (landscape) {
       FH = 540;
       FW = clamp(Math.round(540 * aw / ah), 780, 1100);
@@ -1973,6 +1974,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     ctx.textBaseline = 'middle';
     ctx.font = F_POP;
     ctx.fillText(full ? '레이저' : Math.floor(skillG) + '%', bx, by + 14);
+    if (pcMode) {
+      ctx.fillStyle = full ? '#ffe27a' : '#9fb4ff';
+      ctx.fillText('Q / Shift', bx, by + 52);
+    }
   }
 
   function magBtnY() {
@@ -2000,6 +2005,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     ctx.textBaseline = 'middle';
     ctx.font = F_POP;
     ctx.fillText(magHold ? '발사' : '모으기', bx, by + 14);
+    if (pcMode) {
+      ctx.fillStyle = '#ffe27a';
+      ctx.fillText('M / E', bx, by + 52);
+    }
   }
 
   function updateAI(dt) {
@@ -3532,9 +3541,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
       e.preventDefault();
       if (!e.repeat) action();
-    } else if (e.code === 'KeyQ') {
+    } else if (e.code === 'KeyQ' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
       if (!e.repeat) useSkill();
-    } else if (e.code === 'KeyM') {
+    } else if (e.code === 'KeyM' || e.code === 'KeyE') {
       if (!e.repeat) pressMagnet();
     } else if (e.code === 'KeyP' || e.code === 'Escape') {
       if (state === 'over' && e.code === 'Escape') toTitle();
