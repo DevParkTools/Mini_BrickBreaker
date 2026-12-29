@@ -7,6 +7,7 @@ DPSettings.setup({
       { tab: 'sound', type: 'toggle', label: '배경음', get: function () { return bgmOn; }, set: function (v) { bgmOn = v; } },
       { tab: 'sound', type: 'choice', label: '음량', options: [[0, '작게'], [1, '보통'], [2, '크게'], [3, '최대']], get: function () { return volIdx; }, set: function (v) { volIdx = v; beep(660, 0.1, 'triangle', 0.07); } },
       { tab: 'sound', type: 'toggle', label: '소리 끄기', get: function () { return !soundOn; }, set: function (v) { soundOn = !v; } },
+      { tab: 'screen', type: 'toggle', label: '특수 효과', hint: '끄면 화면이 단순해지고 배터리를 아낍니다', get: () => GFX.on, set: v => { GFX.on = v; } },
       { tab: 'screen', type: 'toggle', label: '화면 흔들림', get: function () { return shakeOn; }, set: function (v) { shakeOn = v; } },
       { tab: 'control', type: 'choice', label: '이동 방식', hint: '밀어서는 연필을 가리지 않고 움직입니다', options: [[1, '밀어서'], [0, '누른 곳으로']], get: function () { return moveIdx; }, set: function (v) { moveIdx = v; dragging = false; applyButtons(); } },
       { tab: 'control', type: 'choice', label: '조작 감도', options: [[0, '느림'], [1, '보통'], [2, '빠름']], get: function () { return sensIdx; }, set: function (v) { sensIdx = v; } },

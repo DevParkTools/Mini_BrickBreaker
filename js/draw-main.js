@@ -42,12 +42,14 @@ function draw() {
     ctx.setTransform(k, 0, 0, k, offX * dpr + sk, offY * dpr + sk);
     ctx.drawImage(bgCanvas, 0, 0, FW, FH);
     drawBgFx();
+    Look.back();
     drawBricks();
     drawBoss();
     drawBullets();
     drawItems();
     drawRings();
     drawParts();
+    Look.trails();
     drawBalls();
     drawPaddle();
     drawMagBtn();
@@ -64,6 +66,7 @@ function draw() {
       ctx.fillStyle = 'rgba(255,70,70,0.55)';
       ctx.fillRect(FRAME, padY - 30, FW - FRAME * 2, 2);
     }
+    Look.post();
     drawHud();
     drawButtons();
     if (toastT > 0 && state === 'play') {
