@@ -1,6 +1,6 @@
 'use strict';
 const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
 const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
 const coarseQuery = window.matchMedia('(pointer: coarse)');
 const insetProbe = (function () {
@@ -22,16 +22,11 @@ const MAX_BALLS = 8;
 const MAX_ITEMS = 6;
 const MAX_PARTS = 160;
 const TWO_PI = Math.PI * 2;
-const SET_COUNT = 12;
-const SET_LABELS = ['효과음', '볼륨', '조작 감도', '터치 버튼', '진동', '화면 흔들림', '난이도', '화면 회전', '전체화면', '기록 초기화', '배경음악', '닫기'];
-const OPT_ONOFF = ['꺼짐', '켜짐'];
-const OPT_VOL = ['작게', '보통', '크게', '최대'];
-const OPT_SENS = ['느림', '보통', '빠름'];
-const OPT_BTN = ['자동', '항상 표시', '숨김'];
-const OPT_DIFF = ['쉬움', '보통', '어려움'];
-const OPT_FS = ['꺼짐', '켜짐', '미지원'];
 const VOL_MUL = [0.5, 1, 1.5, 2.2];
 const SENS_K = [14, 28, 55];
+const HUD_GAP = 60;
+const HUD_HIT = 30;
+const DRAG_GAIN = [1, 1.35, 1.8];
 const KEY_SPEED = [620, 820, 1040];
 const DIFF_SPEED = [0.92, 1.05, 1.2];
 const DIFF_WALL = [0.7, 1, 1.3];

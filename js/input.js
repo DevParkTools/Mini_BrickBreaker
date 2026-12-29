@@ -36,14 +36,6 @@ canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     initAudio();
     mapPointer(e);
-    if (state === 'settings') {
-      const idx = settingIndexAt(px, py);
-      if (idx >= 0) {
-        setSel = idx;
-        activateSetting(idx, px < FW / 2 ? -1 : 1);
-      }
-      return;
-    }
     if (state === 'pick') {
       if (pickT > 0.4) {
         for (let i = 0; i < 3; i++) {
@@ -58,16 +50,16 @@ canvas.addEventListener('pointerdown', function (e) {
     }
     if (state !== 'clear') {
       const hudY = FRAME + 20;
-      if (hitCircle(FW / 2 - 56, hudY, 22)) {
+      if (hitCircle(hudX(-1), hudY, HUD_HIT)) {
         openSettings();
         return;
       }
-      if (hitCircle(FW / 2, hudY, 22)) {
+      if (hitCircle(hudX(0), hudY, HUD_HIT)) {
         soundOn = !soundOn;
         saveSettings();
         return;
       }
-      if (hitCircle(FW / 2 + 56, hudY, 22)) {
+      if (hitCircle(hudX(1), hudY, HUD_HIT)) {
         togglePause();
         return;
       }
@@ -129,26 +121,24 @@ canvas.addEventListener('pointerdown', function (e) {
     }
     if (kind === 1) btnL++;
     else if (kind === 2) btnR++;
-    ptrs.set(e.pointerId, { kind: kind, dir: 0, off: 0, sx: px, sy: py, t: performance.now() });
+    ptrs.set(e.pointerId, { kind: kind, lx: px, sx: px, sy: py, t: performance.now() });
     if (kind === 0) {
-      targetX = px;
-      if (e.pointerType !== 'mouse' && state === 'ready') launch();
+      dragging = moveIdx === 1 && e.pointerType !== 'mouse';
+      targetX = dragging ? padX : px;
     }
   });
 
 canvas.addEventListener('pointermove', function (e) {
     mapPointer(e);
-    if (state === 'settings') {
-      if (e.pointerType === 'mouse') {
-        const idx = settingIndexAt(px, py);
-        if (idx >= 0) setSel = idx;
-      }
-      return;
-    }
     const p = ptrs.get(e.pointerId);
     if (p) {
       if (p.kind === 0) {
-        targetX = px;
+        if (dragging) {
+          targetX = clamp((targetX === null ? padX : targetX) + (px - p.lx) * DRAG_GAIN[sensIdx], FRAME + padW / 2, FW - FRAME - padW / 2);
+          p.lx = px;
+        } else {
+          targetX = px;
+        }
       }
     } else if (e.pointerType === 'mouse') {
       targetX = px;
@@ -165,8 +155,8 @@ function endPointer(e) {
       btnR--;
     } else {
       mapPointer(e);
-      if (e.type === 'pointerup' && state === 'ready' &&
-          Math.abs(px - p.sx) + Math.abs(py - p.sy) < 14 && performance.now() - p.t < 350) {
+      if (e.type === 'pointerup' && state === 'ready' && (e.pointerType !== 'mouse' ||
+          Math.abs(px - p.sx) + Math.abs(py - p.sy) < 14 && performance.now() - p.t < 350)) {
         launch();
       }
     }
@@ -181,23 +171,6 @@ canvas.addEventListener('contextmenu', function (e) {
 window.addEventListener('keydown', function (e) {
     if (state === 'pick') {
       if (pickT > 0.4 && e.code >= 'Digit1' && e.code <= 'Digit3') choosePerk(e.code.charCodeAt(5) - 49);
-      return;
-    }
-    if (state === 'settings') {
-      if (e.code === 'ArrowUp') {
-        e.preventDefault();
-        setSel = (setSel + SET_COUNT - 1) % SET_COUNT;
-      } else if (e.code === 'ArrowDown') {
-        e.preventDefault();
-        setSel = (setSel + 1) % SET_COUNT;
-      } else if (e.code === 'ArrowLeft') {
-        activateSetting(setSel, -1);
-      } else if (e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        if (!e.repeat) activateSetting(setSel, 1);
-      } else if (e.code === 'Escape' || e.code === 'KeyO') {
-        closeSettings();
-      }
       return;
     }
     if (state === 'title' && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) {

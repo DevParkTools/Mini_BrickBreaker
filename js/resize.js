@@ -4,7 +4,7 @@ function resize() {
     const oldH = FH;
     vw = Math.max(1, window.innerWidth);
     vh = Math.max(1, window.innerHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = DPQuality.ratio;
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);
     readInsets();
@@ -22,10 +22,6 @@ function resize() {
     offX = insL + (aw - FW * scale) / 2;
     offY = insT + (ah - FH * scale) / 2;
     applyButtons();
-    sRowH = landscape ? 34 : 44;
-    sY1 = FRAME + 58;
-    sPW = Math.min(FW - FRAME * 2 - 24, 460);
-    sX0 = (FW - sPW) / 2;
     if (landscape) {
       oW = 760;
       oH = 470;

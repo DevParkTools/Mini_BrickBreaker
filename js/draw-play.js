@@ -208,32 +208,42 @@ function drawBullets() {
     }
   }
 
+const fxCanvas = document.createElement('canvas');
+const fxCtx = fxCanvas.getContext('2d');
+let fxTick = 0;
+let fxTheme = '';
+function paintBgGlow(w, th) {
+    const g = fxCtx;
+    const h = FH - FRAME;
+    fxTheme = th;
+    fxCanvas.width = Math.round(w / 4);
+    fxCanvas.height = Math.round(h / 4);
+    g.setTransform(fxCanvas.width / w, 0, 0, fxCanvas.height / h, 0, 0);
+    g.globalCompositeOperation = 'lighter';
+    const tg = g.createLinearGradient(0, 0, 0, h);
+    tg.addColorStop(0, th);
+    tg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 0.17;
+    g.fillStyle = tg;
+    g.fillRect(0, 0, w, h);
+    g.globalAlpha = 0.12;
+    for (let i = 0; i < 3; i++) {
+      const cx = FW * (0.2 + 0.3 * i) + Math.sin(gt * 0.2 + i * 2) * 60 - FRAME;
+      const cy = FH * (0.3 + 0.2 * ((i + 1) % 3)) + Math.cos(gt * 0.17 + i) * 40 - FRAME;
+      const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 190);
+      rg.addColorStop(0, th);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg;
+      g.fillRect(cx - 190, cy - 190, 380, 380);
+    }
+  }
+
 function drawBgFx() {
     ctx.globalCompositeOperation = 'lighter';
     const w = FW - FRAME * 2;
     const th = THEME[mode === 1 ? 2 : (level - 1) % 6];
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(FRAME, FRAME, w, FH - FRAME);
-    ctx.clip();
-    const tg = ctx.createLinearGradient(0, FRAME, 0, FH);
-    tg.addColorStop(0, th);
-    tg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.17;
-    ctx.fillStyle = tg;
-    ctx.fillRect(FRAME, FRAME, w, FH - FRAME);
-    for (let i = 0; i < 3; i++) {
-      const cx = FW * (0.2 + 0.3 * i) + Math.sin(gt * 0.2 + i * 2) * 60;
-      const cy = FH * (0.3 + 0.2 * ((i + 1) % 3)) + Math.cos(gt * 0.17 + i) * 40;
-      const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 190);
-      rg.addColorStop(0, th);
-      rg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = 0.12;
-      ctx.fillStyle = rg;
-      ctx.fillRect(cx - 190, cy - 190, 380, 380);
-    }
-    ctx.restore();
-    ctx.globalCompositeOperation = 'lighter';
+    if (++fxTick % 4 === 0 || fxTheme !== th || fxCanvas.width !== Math.round(w / 4) || fxCanvas.height !== Math.round((FH - FRAME) / 4)) paintBgGlow(w, th);
+    ctx.drawImage(fxCanvas, FRAME, FRAME, w, FH - FRAME);
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const y = ((s.fy * FH - gt * s.sp) % FH + FH) % FH;

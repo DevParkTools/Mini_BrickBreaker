@@ -11,6 +11,7 @@ function loadSettings() {
         shakeOn = s.shk !== 0;
         bgmOn = s.bgm !== 0;
         diffIdx = pick(s.diff, 2, 1);
+        moveIdx = pick(s.mv, 1, 1);
       }
     } catch (err) {
       return;

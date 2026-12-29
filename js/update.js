@@ -39,6 +39,9 @@ function updatePaddle(dt) {
       padX += dir * KEY_SPEED[sensIdx] * dt;
       targetX = null;
       chaseT = 0;
+    } else if (targetX !== null && dragging) {
+      padX += (targetX - padX) * Math.min(1, 40 * dt);
+      chaseT = 0.35;
     } else if (targetX !== null) {
       chaseT += dt;
       const mv = (targetX - padX) * Math.min(1, SENS_K[sensIdx] * dt);
@@ -55,7 +58,7 @@ function update(dt) {
       updateTitle(dt);
       return;
     }
-    if (state === 'paused' || state === 'settings') return;
+    if (state === 'paused') return;
     if (stopT > 0) {
       stopT -= dt;
       return;

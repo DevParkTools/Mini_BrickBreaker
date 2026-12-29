@@ -33,8 +33,10 @@ function drawOverlay(title, line1, line2, showRank) {
 
 function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#5b3517';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (offX > 0 || offY > 0 || shake > 0) {
+      ctx.fillStyle = '#5b3517';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     const k = dpr * scale;
     const sk = shake > 0 ? (Math.random() - 0.5) * 10 * dpr : 0;
     ctx.setTransform(k, 0, 0, k, offX * dpr + sk, offY * dpr + sk);
@@ -82,8 +84,6 @@ function draw() {
       drawOverlay('일시정지', '화면을 눌러 계속', null);
     } else if (state === 'pick') {
       drawPick();
-    } else if (state === 'settings') {
-      drawSettings();
     } else if (state === 'clear') {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -101,7 +101,7 @@ function draw() {
       ctx.fillText(coarseQuery.matches ? '연필을 옮기고 손을 떼면 시작' : '클릭 또는 스페이스로 시작', FW / 2, padY - 58);
       if (coarseQuery.matches) {
         ctx.font = 'bold 15px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-        ctx.fillText('누른 곳으로 연필이 바로 이동', FW / 2, padY - 34);
+        ctx.fillText(moveIdx ? '아무 데나 밀면 연필이 따라 움직임' : '누른 곳으로 연필이 이동', FW / 2, padY - 34);
       }
     }
   }
