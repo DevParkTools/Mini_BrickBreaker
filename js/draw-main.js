@@ -38,7 +38,7 @@ function draw() {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     const k = dpr * scale;
-    const sk = shake > 0 ? (Math.random() - 0.5) * 10 * dpr : 0;
+    const sk = shake > 0 ? (Math.random() - 0.5) * 3.5 * dpr : 0;
     ctx.setTransform(k, 0, 0, k, offX * dpr + sk, offY * dpr + sk);
     ctx.drawImage(bgCanvas, 0, 0, FW, FH);
     drawBgFx();

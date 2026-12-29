@@ -11,7 +11,7 @@ vec3 c=vec3(.86,.95,.88)*li*.36+vec3(.75,.88,1.)*ray+vec3(.8,.95,.85)*max(re,0.)
     hx.push(new Float32Array(N));
     hy.push(new Float32Array(N));
   }
-  let tick = 0, k = 0, f = 0, fx = 0, fy = 0, skillPrev = 0, bossPrev = false;
+  let tick = 0, f = 0, fx = 0, fy = 0, skillPrev = 0, bossPrev = false;
   return {
     back: function () {
       const lv = GFX.level();
@@ -44,24 +44,18 @@ vec3 c=vec3(.86,.95,.88)*li*.36+vec3(.75,.88,1.)*ray+vec3(.8,.95,.85)*max(re,0.)
     },
     post: function () {
       if (skillT > skillPrev) {
-        k = 0.8;
         f = 1;
         fx = skillX;
         fy = padY - 10;
       }
       skillPrev = skillT;
       if (bossPrev && !boss.a && state !== 'title') {
-        k = 1;
         f = 1;
         fx = boss.x;
         fy = boss.y;
       }
       bossPrev = boss.a;
-      if (state !== 'paused') {
-        k *= 0.92;
-        f *= 0.95;
-      }
-      if (shakeOn) GFX.radial(ctx, canvas, k, (offX + fx * scale) * dpr, (offY + fy * scale) * dpr);
+      if (state !== 'paused') f *= 0.95;
       GFX.flare(ctx, fx, fy, FW / 2, FH / 2, 190, f);
     }
   };
