@@ -11,12 +11,6 @@ window.addEventListener('orientationchange', function () {
   });
 document.addEventListener('fullscreenchange', queueResize);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', queueResize);
-if (oriOk && window.screen.orientation.addEventListener) {
-    window.screen.orientation.addEventListener('change', function () {
-      queueResize();
-      setTimeout(queueResize, 250);
-    });
-  }
 
 resize();
 loadArt();

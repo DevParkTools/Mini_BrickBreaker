@@ -62,34 +62,6 @@ function toggleFullscreen() {
     }
   }
 
-function applyOrientation() {
-    const so = window.screen.orientation;
-    try {
-      if (oriIdx === 0) {
-        so.unlock();
-        return;
-      }
-      const mode = oriIdx === 1 ? 'landscape' : 'portrait';
-      const doLock = function () {
-        try {
-          const p = so.lock(mode);
-          if (p && p.catch) p.catch(function () {});
-        } catch (err) {
-          return;
-        }
-      };
-      if (!document.fullscreenElement && document.fullscreenEnabled) {
-        const fp = document.documentElement.requestFullscreen();
-        if (fp && fp.then) fp.then(doLock, function () {});
-        else doLock();
-      } else {
-        doLock();
-      }
-    } catch (err) {
-      return;
-    }
-  }
-
 function resetData() {
     scores = [];
     rankLines.length = 0;
@@ -135,7 +107,7 @@ function settingValue(i) {
       case 4: return OPT_ONOFF[vibOn ? 1 : 0];
       case 5: return OPT_ONOFF[shakeOn ? 1 : 0];
       case 6: return OPT_DIFF[diffIdx];
-      case 7: return oriOk ? OPT_ORI[oriIdx] : OPT_FS[2];
+      case 7: return DPRotate.can ? OPT_ONOFF[DPRotate.on ? 1 : 0] : OPT_FS[2];
       case 8: return document.fullscreenEnabled ? OPT_FS[document.fullscreenElement ? 1 : 0] : OPT_FS[2];
       case 9: return resetArmed ? '한 번 더 누르세요' : '지우기';
       case 10: return OPT_ONOFF[bgmOn ? 1 : 0];
@@ -163,9 +135,7 @@ function activateSetting(i, dir) {
     } else if (i === 6) {
       diffIdx = (diffIdx + dir + 3) % 3;
     } else if (i === 7) {
-      if (!oriOk) return;
-      oriIdx = (oriIdx + dir + 3) % 3;
-      applyOrientation();
+      DPRotate.toggle();
       return;
     } else if (i === 8) {
       toggleFullscreen();

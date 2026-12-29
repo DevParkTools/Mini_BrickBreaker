@@ -56,3 +56,4 @@ const mp = DPMulti.setup({
       toTitle();
     }
   });
+DPRotate.button({ css: 'left:12px;bottom:12px', when: function () { return state === 'title' && !mp.busy; } });

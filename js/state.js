@@ -125,7 +125,6 @@ let volIdx = 1;
 let sensIdx = 1;
 let btnIdx = 0;
 let diffIdx = 1;
-let oriIdx = 0;
 let vibOn = true;
 let shakeOn = true;
 let setSel = 0;
